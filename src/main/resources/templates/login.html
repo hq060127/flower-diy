@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('登录')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('')}"></header>
+
+<main class="auth-wrap">
+    <section class="auth-art">
+        <div class="art-flower f1"><img th:src="@{/images/flowers/rose-pink.jpg}" alt="粉玫瑰"></div>
+        <div class="art-flower f2"><img th:src="@{/images/flowers/eustoma-purple.jpg}" alt="洋桔梗"></div>
+        <div class="art-text">
+            <span class="eyebrow">Welcome Back</span>
+            <h2>欢迎回来，<br>今天想扎一束什么花？</h2>
+            <p>登录后即可继续未完成的搭配、查看已保存的花束，以及发送给商家的订单进度。</p>
+        </div>
+    </section>
+
+    <section class="auth-form">
+        <div class="auth-card">
+            <h1>登录</h1>
+            <p class="sub">使用你的账号继续搭配花束</p>
+
+            <div class="flash flash-ok" th:if="${success}">
+                <span>✓</span><span th:text="${success}">注册成功</span>
+            </div>
+            <div class="flash flash-err" th:if="${error}">
+                <span>!</span><span th:text="${error}">用户名或密码错误</span>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" name="redirect" th:value="${redirect}">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input class="input" id="username" name="username" th:value="${username}"
+                           placeholder="请输入用户名" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input class="input" id="password" name="password" type="password"
+                           placeholder="请输入密码" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-primary" type="submit">登录</button>
+            </form>
+
+            <p class="auth-foot">还没有账号？<a th:href="@{/register}">立即注册</a></p>
+
+            <div class="card card-pad" style="margin-top:22px; background:#FCF8F2;">
+                <div class="small muted" style="margin-bottom:6px;">演示账号</div>
+                <div class="small">管理员：<b>admin / admin123</b>（可进入商家后台）</div>
+                <div class="small">顾　客：<b>user / user123</b>（体验 DIY 搭配下单）</div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

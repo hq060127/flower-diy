@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('包装管理')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide(${active})}"></aside>
+            <section>
+                <div th:replace="~{fragments/common :: flash}"></div>
+
+                <div class="admin-title">
+                    <div>
+                        <h1>包装管理</h1>
+                        <p>包装袋的颜色会用于顾客端成品预览的实时渲染。</p>
+                    </div>
+                    <a class="btn btn-primary btn-sm" th:href="@{/admin/wrappings/new}">+ 新增包装</a>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>包装袋</th>
+                            <th>材质 / 颜色</th>
+                            <th>配色</th>
+                            <th>价格</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="w : ${wrappings}">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <span th:style="'width:38px;height:46px;border-radius:6px 6px 8px 8px;display:inline-block;clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);background:linear-gradient(150deg,' + ${w.wrapColor} + ',' + ${w.accentColor} + ')'"></span>
+                                    <div>
+                                        <b th:text="${w.name}">经典牛皮纸袋</b>
+                                        <div class="muted small" th:text="${w.description}">描述</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${w.style} + ' · ' + ${w.color}">牛皮纸 · 原木色</td>
+                            <td>
+                                <div style="display:flex; gap:6px;">
+                                    <span th:style="'width:16px;height:16px;border-radius:50%;background:' + ${w.wrapColor}"></span>
+                                    <span th:style="'width:16px;height:16px;border-radius:50%;background:' + ${w.accentColor}"></span>
+                                    <span th:style="'width:16px;height:16px;border-radius:50%;background:' + ${w.ribbonColor}"></span>
+                                </div>
+                            </td>
+                            <td th:text="'¥' + ${w.price}">¥18.00</td>
+                            <td>
+                                <span class="badge" th:classappend="${w.active} ? 'done' : 'cancelled'"
+                                      th:text="${w.active} ? '在售' : '已下架'">在售</span>
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn btn-light btn-sm" th:href="@{/admin/wrappings/{id}/edit(id=${w.id})}">编辑</a>
+                                    <form th:action="@{/admin/wrappings/{id}/delete(id=${w.id})}" method="post"
+                                          onsubmit="return confirm('确定删除该包装袋吗？已被引用的包装会自动改为下架。');">
+                                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(wrappings)}">
+                            <td colspan="6" class="center muted" style="padding:36px;">暂无包装袋。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

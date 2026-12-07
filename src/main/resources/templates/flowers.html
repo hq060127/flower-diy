@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('花材图鉴')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('flowers')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <div class="container">
+        <div class="page-head">
+            <div class="breadcrumb"><a th:href="@{/}">首页</a> / 花材图鉴</div>
+            <h1>花材图鉴</h1>
+            <p>共 <b th:text="${flowers.totalElements}">18</b> 种鲜花，按支挑选，价格透明。</p>
+        </div>
+
+        <div class="toolbar" style="margin-top:24px;">
+            <form th:action="@{/flowers}" method="get">
+                <input class="input" name="keyword" th:value="${keyword}" placeholder="搜索花名或花语" style="width:220px;">
+                <select class="input" name="category" style="width:140px;">
+                    <option value="" th:selected="${category == null or category == ''}">全部分类</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"
+                            th:selected="${cat == category}">玫瑰</option>
+                </select>
+                <input class="input" name="minPrice" th:value="${minPrice}" placeholder="最低价" style="width:100px;">
+                <input class="input" name="maxPrice" th:value="${maxPrice}" placeholder="最高价" style="width:100px;">
+                <button class="btn btn-sm" type="submit">筛选</button>
+                <a class="btn btn-ghost btn-sm" th:href="@{/flowers}">重置</a>
+            </form>
+        </div>
+
+        <div class="flower-grid" th:if="${!flowers.empty}">
+            <a class="flower-card" th:each="f : ${flowers.content}" th:href="@{/flowers/{id}(id=${f.id})}">
+                <div class="flower-thumb">
+                    <img th:src="@{${f.imageUrl}}" th:alt="${f.name}">
+                    <span class="flower-cat" th:text="${f.category}">玫瑰</span>
+                </div>
+                <div class="flower-body">
+                    <h3 th:text="${f.name}">红玫瑰</h3>
+                    <div class="flower-meaning" th:text="'「' + ${f.meaning} + '」'">「热烈而真挚的爱」</div>
+                    <div class="muted small" th:text="${f.color} + ' · 库存 ' + ${f.stock} + ' 支'">正红 · 库存 200 支</div>
+                    <div class="flower-meta">
+                        <span class="price" th:text="'¥' + ${f.price}">¥12.00</span>
+                        <span class="btn btn-light btn-sm">查看详情</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="empty" th:if="${flowers.empty}">
+            <div class="icon">✿</div>
+            <p>没有找到符合条件的花材，换个关键词试试吧。</p>
+            <a class="btn btn-light btn-sm" th:href="@{/flowers}" style="margin-top:16px;">查看全部花材</a>
+        </div>
+
+        <div class="pager" th:if="${flowers.totalPages > 1}">
+            <a th:if="${flowers.hasPrevious()}"
+               th:href="@{/flowers(page=${flowers.number}, keyword=${keyword}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice})}">上一页</a>
+            <a th:each="i : ${#numbers.sequence(1, flowers.totalPages)}"
+               th:href="@{/flowers(page=${i}, keyword=${keyword}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+               th:text="${i}" th:classappend="${i == flowers.number + 1} ? 'cur'">1</a>
+            <a th:if="${flowers.hasNext()}"
+               th:href="@{/flowers(page=${flowers.number + 2}, keyword=${keyword}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice})}">下一页</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('DIY 搭配')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('builder')}"></header>
+
+<main class="builder-page">
+    <div class="container">
+        <div class="builder-top">
+            <div>
+                <span class="eyebrow">DIY Studio</span>
+                <h1>自己搭配一束花</h1>
+                <p class="muted small">先挑花材、再选包装袋，还可以加一张贺卡，右边会实时呈现成品花束的样子。</p>
+            </div>
+            <div class="stepper">
+                <span class="s active" id="step1"><i>1</i>挑选花材</span>
+                <span class="arrow">→</span>
+                <span class="s" id="step2"><i>2</i>选择包装</span>
+                <span class="arrow">→</span>
+                <span class="s" id="step3"><i>3</i>预览与保存</span>
+            </div>
+        </div>
+
+        <div class="flash flash-ok" th:if="${msg}">
+            <span>✓</span><span th:text="${msg}">操作成功</span>
+        </div>
+        <div class="flash flash-err" th:if="${error}">
+            <span>!</span><span th:text="${error}">操作失败</span>
+        </div>
+
+        <div class="builder-grid">
+            <section class="pick-panel">
+                <div class="pick-tabs">
+                    <button class="active" data-tab="flower">① 花材</button>
+                    <button data-tab="wrap">② 包装袋</button>
+                    <button data-tab="card">③ 贺卡（可选）</button>
+                    <span class="tab-hint">一束最多 30 支</span>
+                </div>
+                <div class="pick-body">
+                    <div class="pick-pane active" data-pane="flower">
+                        <div class="cat-chips" id="catChips">
+                            <button class="active" data-cat="all">全部</button>
+                        </div>
+                        <div class="pick-list" id="flowerList">
+                            <div class="pick-item"
+                                 th:each="f : ${flowers}"
+                                 th:data-id="${f.id}"
+                                 th:data-name="${f.name}"
+                                 th:data-price="${f.price}"
+                                 th:data-image="${f.closeImageUrl != null ? f.closeImageUrl : f.imageUrl}"
+                                 th:data-color="${f.color}"
+                                 th:data-stock="${f.stock}"
+                                 th:data-category="${f.category}"
+                                 title="点击加入一支">
+                                <div class="pick-thumb">
+                                    <img th:src="@{${f.imageUrl}}" th:alt="${f.name}">
+                                </div>
+                                <div class="pick-info">
+                                    <b th:text="${f.name}">红玫瑰</b>
+                                    <span th:text="${f.category} + ' · ' + ${f.color}">玫瑰 · 正红</span>
+                                    <span class="p" th:text="'¥' + ${f.price} + ' / 支'">¥12 / 支</span>
+                                </div>
+                                <div class="pick-qty">
+                                    <button type="button" data-act="minus" aria-label="减少一支">−</button>
+                                    <span>0</span>
+                                    <button type="button" data-act="plus" aria-label="增加一支">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pick-pane" data-pane="wrap">
+                        <div class="wrap-pick-grid">
+                            <button type="button" class="wrap-pick"
+                                    th:each="w : ${wrappings}"
+                                    th:data-id="${w.id}"
+                                    th:data-name="${w.name}"
+                                    th:data-price="${w.price}"
+                                    th:data-wrap="${w.wrapColor}"
+                                    th:data-accent="${w.accentColor}"
+                                    th:data-ribbon="${w.ribbonColor}">
+                                <span class="wrap-mini"
+                                      th:style="'background:linear-gradient(150deg,' + ${w.wrapColor} + ',' + ${w.accentColor} + ')'"></span>
+                                <span style="min-width:0;">
+                                    <b th:text="${w.name}">经典牛皮纸袋</b>
+                                    <span th:text="${w.style} + ' · ' + ${w.color}">牛皮纸 · 原木色</span>
+                                    <span class="p" th:text="'¥' + ${w.price}">¥18.00</span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pick-pane" data-pane="card">
+                        <div class="wrap-pick-grid">
+                            <button type="button" class="card-pick" data-card="" data-name="不加贺卡" data-price="0">
+                                <span class="card-mini none">✕</span>
+                                <span style="min-width:0;">
+                                    <b>不加贺卡</b>
+                                    <span>只送花，也很好</span>
+                                    <span class="p">¥0.00</span>
+                                </span>
+                            </button>
+                            <button type="button" class="card-pick"
+                                    th:each="c : ${cardStyles}"
+                                    th:data-card="${c.code}"
+                                    th:data-name="${c.name}"
+                                    th:data-price="${c.price}">
+                                <span class="card-mini" th:classappend="'card-' + ${c.code}"></span>
+                                <span style="min-width:0;">
+                                    <b th:text="${c.name}">经典烫金卡</b>
+                                    <span th:text="${c.tagline}">米白纸 · 烫金边</span>
+                                    <span class="p" th:text="'¥' + ${c.price}">¥6.00</span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="stage-card">
+                <div class="stage-head">
+                    <h3>成品预览</h3>
+                    <span id="stageName">等待挑选</span>
+                </div>
+                <div class="stage-wrap">
+                    <div class="bouquet-stage" id="stage">
+                        <div class="bouquet-art">
+                            <div class="stage-glow"></div>
+                            <div class="wrap-back"></div>
+                            <div class="heads"></div>
+                            <div class="wrap-front"></div>
+                            <div class="ribbon hide">
+                                <i class="loop l"></i>
+                                <i class="loop r"></i>
+                                <i class="knot"></i>
+                                <i class="tail t1"></i>
+                                <i class="tail t2"></i>
+                            </div>
+                            <div class="stage-empty">
+                                <div>
+                                    <div class="big">✿</div>
+                                    还没有添加花材<br>先从左侧挑选喜欢的鲜花吧
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="selected-list" id="selectedList"></div>
+
+                <div class="sum-line">
+                    <span>花材小计（<b id="stemCount">0</b> 支）</span>
+                    <span id="flowerSubtotal">¥0.00</span>
+                </div>
+                <div class="sum-line">
+                    <span>包装袋</span>
+                    <span id="wrappingPrice">未选择</span>
+                </div>
+                <div class="sum-line">
+                    <span>贺卡</span>
+                    <span id="cardPrice">不加贺卡</span>
+                </div>
+                <div class="sum-line total">
+                    <span>合计</span>
+                    <b id="totalPrice">¥0.00</b>
+                </div>
+                <div class="builder-tip" id="builderHint" style="opacity:0; transition:.3s;">&nbsp;</div>
+
+                <form id="builderForm" class="builder-form" th:action="@{/builder/save}" method="post">
+                    <input type="hidden" name="id" th:if="${bouquetId != null}" th:value="${bouquetId}">
+                    <input type="hidden" name="items" id="itemsInput" th:value="${presetItems}">
+                    <input type="hidden" name="wrappingId" id="wrappingInput" th:value="${presetWrapping}">
+                    <input type="hidden" name="card" id="cardInput" th:value="${presetCard}">
+
+                    <div class="field">
+                        <label for="bqName">给这束花取个名字</label>
+                        <input class="input" id="bqName" name="name" th:value="${presetName}"
+                               maxlength="40" placeholder="例如：温柔告白">
+                    </div>
+                    <div class="field">
+                        <label for="bqRemark">想对花艺师说的话</label>
+                        <input class="input" id="bqRemark" name="remark" th:value="${presetRemark}"
+                               maxlength="120" placeholder="例如：送妈妈，希望偏粉色系">
+                    </div>
+
+                    <div class="builder-actions">
+                        <button class="btn" name="action" value="save" type="submit">保存作品</button>
+                        <button class="btn btn-light" name="action" value="cart" type="submit">加入购物车</button>
+                        <button class="btn btn-primary full" name="action" value="checkout" type="submit">
+                            满意，发送给商家 →
+                        </button>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:12px;">
+                        <button type="button" class="reset-link" id="resetBtn">重新搭配</button>
+                        <a class="reset-link" th:href="@{/bouquets}">我的花束</a>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<script th:src="@{/js/preview.js}"></script>
+<script th:src="@{/js/builder.js}"></script>
+</body>
+</html>

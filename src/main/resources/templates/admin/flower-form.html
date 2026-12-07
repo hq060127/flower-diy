@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('编辑花材')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide('flowers')}"></aside>
+            <section>
+                <div class="admin-title">
+                    <div>
+                        <h1 th:text="${flower.id == null} ? '新增花材' : '编辑花材'">新增花材</h1>
+                        <p>花材的单价与库存会直接参与搭配计价。</p>
+                    </div>
+                    <a class="btn btn-light btn-sm" th:href="@{/admin/flowers}">← 返回列表</a>
+                </div>
+
+                <form class="card card-pad" th:action="@{/admin/flowers/save}" method="post">
+                    <input type="hidden" name="id" th:if="${flower.id != null}" th:value="${flower.id}">
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="name">花材名称 *</label>
+                            <input class="input" id="name" name="name" required maxlength="60"
+                                   th:value="${flower.name}" placeholder="例如：红玫瑰">
+                        </div>
+                        <div class="field">
+                            <label for="category">分类</label>
+                            <input class="input" id="category" name="category" list="categoryOptions"
+                                   th:value="${flower.category}" placeholder="例如：玫瑰">
+                            <datalist id="categoryOptions">
+                                <option th:each="cat : ${categories}" th:value="${cat}"></option>
+                                <option value="玫瑰"></option>
+                                <option value="百合"></option>
+                                <option value="郁金香"></option>
+                                <option value="康乃馨"></option>
+                                <option value="绣球"></option>
+                                <option value="洋桔梗"></option>
+                                <option value="向日葵"></option>
+                                <option value="配花"></option>
+                                <option value="叶材"></option>
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="color">花色</label>
+                            <input class="input" id="color" name="color" th:value="${flower.color}" placeholder="例如：正红">
+                        </div>
+                        <div class="field">
+                            <label for="meaning">花语</label>
+                            <input class="input" id="meaning" name="meaning" th:value="${flower.meaning}" placeholder="例如：热烈而真挚的爱">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="price">单支价格（元）*</label>
+                            <input class="input" id="price" name="price" type="number" step="0.01" min="0" required
+                                   th:value="${flower.price}">
+                        </div>
+                        <div class="field">
+                            <label for="stock">库存（支）</label>
+                            <input class="input" id="stock" name="stock" type="number" min="0"
+                                   th:value="${flower.stock}">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="imageUrl">展示图片路径</label>
+                            <input class="input" id="imageUrl" name="imageUrl" list="imageOptions"
+                                   th:value="${flower.imageUrl}" placeholder="/images/flowers/rose-red.jpg">
+                        </div>
+                        <div class="field">
+                            <label for="closeImageUrl">预览特写图路径</label>
+                            <input class="input" id="closeImageUrl" name="closeImageUrl" list="imageOptions"
+                                   th:value="${flower.closeImageUrl}" placeholder="/images/flowers/rose-red-close.jpg">
+                        </div>
+                    </div>
+                    <datalist id="imageOptions">
+                        <option th:each="img : ${imageOptions}" th:value="${img}"></option>
+                    </datalist>
+                    <p class="hint">图片放在 src/main/resources/static/images/flowers 目录下，路径以 /images/flowers/ 开头。</p>
+
+                    <div class="field">
+                        <label for="description">描述</label>
+                        <textarea class="input" id="description" name="description" maxlength="500"
+                                  th:text="${flower.description}" placeholder="一句话介绍这种花材"></textarea>
+                    </div>
+
+                    <div class="field" style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" id="active" name="active" value="true" style="width:18px; height:18px;"
+                               th:checked="${flower.active}">
+                        <label for="active" style="margin:0;">上架出售（取消勾选后顾客将看不到该花材）</label>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">保存花材</button>
+                    <a class="btn btn-light" th:href="@{/admin/flowers}" style="margin-left:8px;">取消</a>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

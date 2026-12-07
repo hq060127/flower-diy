@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('确认下单')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('cart')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <div class="container" style="padding-bottom:60px;">
+        <div class="page-head">
+            <div class="breadcrumb"><a th:href="@{/}">首页</a> / 确认下单</div>
+            <h1>确认订单</h1>
+            <p>填写收货信息，提交后花束的样子会一起发送给花艺师。</p>
+        </div>
+
+        <div class="cart-layout" style="margin-top:26px;">
+            <div class="card card-pad">
+                <h3 style="font-size:19px; margin-bottom:18px;">收货信息</h3>
+                <form th:action="@{/checkout}" method="post">
+                    <input type="hidden" name="bouquetId" th:if="${bouquetId != null}" th:value="${bouquetId}">
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="receiver">收货人</label>
+                            <input class="input" id="receiver" name="receiver" required
+                                   th:value="${me.realName}" placeholder="收货人姓名">
+                        </div>
+                        <div class="field">
+                            <label for="phone">手机号</label>
+                            <input class="input" id="phone" name="phone" required maxlength="11"
+                                   th:value="${me.phone}" placeholder="11 位手机号">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="address">收货地址</label>
+                        <input class="input" id="address" name="address" required
+                               th:value="${me.address}" placeholder="省 / 市 / 区 / 街道门牌">
+                    </div>
+                    <div class="field">
+                        <label for="note">订单备注</label>
+                        <textarea class="input" id="note" name="note"
+                                  placeholder="例如：希望用粉白色系、周末送达"></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">提交订单，发送给商家 →</button>
+                    <a class="btn btn-light" th:href="@{/cart}" style="margin-left:8px;">返回购物车</a>
+                </form>
+            </div>
+
+            <aside class="card summary-card">
+                <h3 style="font-size:19px; margin-bottom:16px;">订单内容</h3>
+
+                <div th:if="${bouquet != null}" style="display:flex; gap:14px; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line);">
+                    <div class="thumb" style="width:74px;height:74px;border-radius:12px;overflow:hidden;background:var(--sand);">
+                        <img th:src="@{${bouquet.coverImage}}" th:alt="${bouquet.name}" style="width:100%;height:100%;object-fit:cover;">
+                    </div>
+                    <div>
+                        <b th:text="${bouquet.name}">温柔告白</b>
+                        <div class="muted small" th:text="${bouquet.composition}">红玫瑰 × 6</div>
+                        <div class="small" style="color:var(--rose-deep);" th:text="'¥' + ${bouquet.totalPrice}">¥210.00</div>
+                    </div>
+                </div>
+
+                <div th:each="item : ${items}" th:if="${!#lists.isEmpty(items)}"
+                     style="display:flex; gap:14px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line);">
+                    <div class="thumb" style="width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--sand);">
+                        <img th:src="@{${item.bouquet.coverImage}}" th:alt="${item.bouquet.name}" style="width:100%;height:100%;object-fit:cover;">
+                    </div>
+                    <div style="min-width:0;">
+                        <b th:text="${item.bouquet.name}">温柔告白</b>
+                        <div class="muted small" th:text="'× ' + ${item.quantity}">× 1</div>
+                        <div class="small" style="color:var(--rose-deep);"
+                             th:text="'¥' + ${item.bouquet.totalPrice * item.quantity}">¥210.00</div>
+                    </div>
+                </div>
+
+                <div class="summary-row" style="margin-top:10px;"><span>配送费</span><span>包邮</span></div>
+                <div class="summary-row total">
+                    <span>应付合计</span><b th:text="'¥' + ${total}">¥210.00</b>
+                </div>
+                <p class="hint" style="margin-top:12px;">提交后可在【我的订单】查看商家制作与发货进度。</p>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

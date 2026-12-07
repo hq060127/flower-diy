@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('购物车')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('cart')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <div class="container">
+        <div class="page-head">
+            <div class="breadcrumb"><a th:href="@{/}">首页</a> / 购物车</div>
+            <h1>购物车</h1>
+            <p>这里的每一件都是你亲手搭配的成品花束。</p>
+        </div>
+
+        <div class="empty card" th:if="${#lists.isEmpty(items)}" style="box-shadow:none; margin-top:26px;">
+            <div class="icon">✿</div>
+            <p>购物车还是空的，先去搭配一束花吧。</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/builder}" style="margin-top:16px;">开始搭配</a>
+        </div>
+
+        <div class="cart-layout" th:if="${!#lists.isEmpty(items)}" style="margin-top:26px;">
+            <div class="card">
+                <div class="cart-item" th:each="item : ${items}">
+                    <a class="thumb" th:href="@{/bouquets/{id}(id=${item.bouquet.id})}">
+                        <img th:src="@{${item.bouquet.coverImage}}" th:alt="${item.bouquet.name}">
+                    </a>
+                    <div style="min-width:0;">
+                        <h3 style="font-size:17px;">
+                            <a th:href="@{/bouquets/{id}(id=${item.bouquet.id})}" th:text="${item.bouquet.name}">温柔告白</a>
+                        </h3>
+                        <div class="muted small" th:text="${item.bouquet.composition}">红玫瑰 × 6</div>
+                        <div class="muted small"
+                             th:text="${item.bouquet.wrapping != null ? '包装：' + item.bouquet.wrapping.name : '包装：未选择'}">包装：牛皮纸袋</div>
+                        <div class="muted small" th:if="${item.bouquet.cardName != null}"
+                             th:text="'贺卡：' + ${item.bouquet.cardName}">贺卡：经典烫金卡</div>
+                        <div class="small" style="color:var(--rose-deep); margin-top:4px;"
+                             th:text="'¥' + ${item.bouquet.totalPrice} + ' × ' + ${item.quantity}">¥210 × 1</div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+                        <form th:action="@{/cart/update}" method="post" class="qty-box">
+                            <input type="hidden" name="itemId" th:value="${item.id}">
+                            <button type="submit" name="quantity" th:value="${item.quantity - 1}">−</button>
+                            <span th:text="${item.quantity}">1</span>
+                            <button type="submit" name="quantity" th:value="${item.quantity + 1}">+</button>
+                        </form>
+                        <form th:action="@{/cart/remove}" method="post">
+                            <input type="hidden" name="itemId" th:value="${item.id}">
+                            <button class="btn btn-danger btn-sm" type="submit">移除</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="card summary-card">
+                <h3 style="font-size:19px; margin-bottom:16px;">结算信息</h3>
+                <div class="summary-row"><span>花束件数</span><span th:text="${itemsQuantity} + ' 件'">1 件</span></div>
+                <div class="summary-row"><span>商品金额</span><span th:text="'¥' + ${itemsTotal}">¥210.00</span></div>
+                <div class="summary-row"><span>配送费</span><span>包邮</span></div>
+                <div class="summary-row total">
+                    <span>应付合计</span><b th:text="'¥' + ${itemsTotal}">¥210.00</b>
+                </div>
+                <a class="btn btn-primary btn-block" th:href="@{/checkout}" style="margin-top:18px;">去结算 →</a>
+                <a class="btn btn-light btn-block" th:href="@{/builder}" style="margin-top:10px;">继续搭配</a>
+                <p class="hint" style="text-align:center; margin-top:14px;">提交后花束的成品样子会发送给商家</p>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

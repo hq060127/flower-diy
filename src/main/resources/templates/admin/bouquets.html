@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('顾客作品')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide(${active})}"></aside>
+            <section>
+                <div th:replace="~{fragments/common :: flash}"></div>
+
+                <div class="admin-title">
+                    <div>
+                        <h1>顾客作品</h1>
+                        <p>所有顾客保存过的搭配，共 <b th:text="${bouquets.totalElements}">0</b> 束。</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>花束</th>
+                            <th>顾客</th>
+                            <th>搭配明细</th>
+                            <th>价格</th>
+                            <th>状态</th>
+                            <th>更新时间</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="b : ${bouquets.content}">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img th:src="@{${b.coverImage}}" th:alt="${b.name}"
+                                         style="width:46px; height:46px; border-radius:50%; object-fit:cover;">
+                                    <b th:text="${b.name}">温柔告白</b>
+                                </div>
+                            </td>
+                            <td th:text="${b.owner.realName != null ? b.owner.realName : b.owner.username}">张小雨</td>
+                            <td>
+                                <div class="muted small" style="max-width:320px;" th:text="${b.composition}">红玫瑰 × 6</div>
+                            </td>
+                            <td th:text="'¥' + ${b.totalPrice}">¥210.00</td>
+                            <td>
+                                <span class="badge" th:classappend="${b.status == 'ORDERED'} ? 'done' : 'rose'"
+                                      th:text="${b.statusText}">搭配草稿</span>
+                            </td>
+                            <td th:text="${#temporals.format(b.updatedAt, 'MM-dd HH:mm')}">11-17 10:00</td>
+                        </tr>
+                        <tr th:if="${bouquets.empty}">
+                            <td colspan="6" class="center muted" style="padding:36px;">还没有顾客搭配的花束。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${bouquets.totalPages > 1}">
+                    <a th:if="${bouquets.hasPrevious()}" th:href="@{/admin/bouquets(page=${bouquets.number})}">上一页</a>
+                    <a th:each="i : ${#numbers.sequence(1, bouquets.totalPages)}"
+                       th:href="@{/admin/bouquets(page=${i})}" th:text="${i}"
+                       th:classappend="${i == bouquets.number + 1} ? 'cur'">1</a>
+                    <a th:if="${bouquets.hasNext()}" th:href="@{/admin/bouquets(page=${bouquets.number + 2})}">下一页</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

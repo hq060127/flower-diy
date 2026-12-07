@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的订单')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('orders')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <div class="container" style="padding-bottom:50px;">
+        <div class="page-head">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+                <div>
+                    <div class="breadcrumb"><a th:href="@{/}">首页</a> / 我的订单</div>
+                    <h1>我的订单</h1>
+                    <p>每一笔订单都附有成品花束的样子，商家会照着它来制作。</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/builder}">+ 搭配新花束</a>
+            </div>
+        </div>
+
+        <div class="empty card" th:if="${#lists.isEmpty(orders)}" style="box-shadow:none; margin-top:26px;">
+            <div class="icon">✿</div>
+            <p>还没有任何订单。</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/builder}" style="margin-top:16px;">去搭配一束花</a>
+        </div>
+
+        <div style="margin-top:26px;">
+            <div class="order-card" th:each="order : ${orders}">
+                <div class="order-head">
+                    <span class="no" th:text="'订单号 ' + ${order.orderNo}">订单号 FD20261117</span>
+                    <span th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-17 10:00</span>
+                    <span class="badge" style="margin-left:auto;"
+                          th:classappend="${order.statusClass}" th:text="${order.statusText}">待接单</span>
+                </div>
+                <div class="order-body">
+                    <div class="thumb" th:each="item : ${order.items}">
+                        <img th:src="@{${item.coverImage}}" th:alt="${item.bouquetName}">
+                    </div>
+                    <div style="flex:1; min-width:200px;">
+                        <div th:each="item : ${order.items}" style="margin-bottom:6px;">
+                            <b th:text="${item.bouquetName}">温柔告白</b>
+                            <span class="muted small" th:text="' · ' + ${item.wrappingName} + '包装'"> · 牛皮纸袋包装</span>
+                            <div class="muted small" th:text="${item.composition}">红玫瑰 × 6</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="price" th:text="'¥' + ${order.totalAmount}">¥210.00</div>
+                        <div class="muted small" th:text="${order.getTotalStems()} + ' 件花束'">1 件花束</div>
+                    </div>
+                </div>
+                <div class="order-foot">
+                    <a class="btn btn-ghost btn-sm" th:href="@{/orders/{id}(id=${order.id})}">查看详情</a>
+                    <form th:if="${order.status == 'PENDING'}" th:action="@{/orders/{id}/cancel(id=${order.id})}"
+                          method="post" onsubmit="return confirm('确定要取消这笔订单吗？');">
+                        <button class="btn btn-danger btn-sm" type="submit">取消订单</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

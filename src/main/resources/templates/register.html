@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('注册')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('')}"></header>
+
+<main class="auth-wrap">
+    <section class="auth-art">
+        <div class="art-flower f1"><img th:src="@{/images/flowers/hydrangea-pink.jpg}" alt="粉绣球"></div>
+        <div class="art-flower f2"><img th:src="@{/images/flowers/tulip-champagne.jpg}" alt="香槟郁金香"></div>
+        <div class="art-text">
+            <span class="eyebrow">Join Us</span>
+            <h2>注册一个账号，<br>把喜欢的花留下来。</h2>
+            <p>保存每一次搭配、随时修改、发送给花艺师；你的每一束花都会被好好记录。</p>
+        </div>
+    </section>
+
+    <section class="auth-form">
+        <div class="auth-card">
+            <h1>注册</h1>
+            <p class="sub">创建一个顾客账号，开始你的花束创作</p>
+
+            <div class="flash flash-err" th:if="${error}">
+                <span>!</span><span th:text="${error}">注册失败</span>
+            </div>
+
+            <form th:action="@{/register}" method="post">
+                <div class="field">
+                    <label for="username">用户名 <span class="muted small">（3 ~ 20 个字符）</span></label>
+                    <input class="input" id="username" name="username" th:value="${username}"
+                           placeholder="用于登录的用户名" required minlength="3" maxlength="20">
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="password">密码 <span class="muted small">（至少 6 位）</span></label>
+                        <input class="input" id="password" name="password" type="password"
+                               placeholder="请输入密码" required minlength="6">
+                    </div>
+                    <div class="field">
+                        <label for="confirmPassword">确认密码</label>
+                        <input class="input" id="confirmPassword" name="confirmPassword" type="password"
+                               placeholder="再次输入密码" required minlength="6">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="realName">称呼</label>
+                        <input class="input" id="realName" name="realName" th:value="${realName}"
+                               placeholder="怎么称呼你">
+                    </div>
+                    <div class="field">
+                        <label for="phone">手机号</label>
+                        <input class="input" id="phone" name="phone" th:value="${phone}"
+                               placeholder="11 位手机号" maxlength="11">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="address">收货地址 <span class="muted small">（可稍后下单时填写）</span></label>
+                    <input class="input" id="address" name="address" th:value="${address}"
+                           placeholder="省 / 市 / 区 / 详细地址">
+                </div>
+                <button class="btn btn-primary" type="submit">注册</button>
+            </form>
+
+            <p class="auth-foot">已经有账号了？<a th:href="@{/login}">直接登录</a></p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

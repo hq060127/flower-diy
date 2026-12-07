@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('编辑包装')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide('wrappings')}"></aside>
+            <section>
+                <div class="admin-title">
+                    <div>
+                        <h1 th:text="${wrapping.id == null} ? '新增包装袋' : '编辑包装袋'">新增包装袋</h1>
+                        <p>主色 / 辅色 / 丝带色会直接决定顾客端预览中的包装外观。</p>
+                    </div>
+                    <a class="btn btn-light btn-sm" th:href="@{/admin/wrappings}">← 返回列表</a>
+                </div>
+
+                <form class="card card-pad" th:action="@{/admin/wrappings/save}" method="post">
+                    <input type="hidden" name="id" th:if="${wrapping.id != null}" th:value="${wrapping.id}">
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="name">包装名称 *</label>
+                            <input class="input" id="name" name="name" required maxlength="60"
+                                   th:value="${wrapping.name}" placeholder="例如：经典牛皮纸袋">
+                        </div>
+                        <div class="field">
+                            <label for="price">包装价格（元）*</label>
+                            <input class="input" id="price" name="price" type="number" step="0.01" min="0" required
+                                   th:value="${wrapping.price}">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="style">材质 / 款式</label>
+                            <input class="input" id="style" name="style" th:value="${wrapping.style}" placeholder="例如：牛皮纸">
+                        </div>
+                        <div class="field">
+                            <label for="color">颜色名称</label>
+                            <input class="input" id="color" name="color" th:value="${wrapping.color}" placeholder="例如：原木色">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="wrapColor">包装主色</label>
+                            <input class="input" id="wrapColor" name="wrapColor" type="color"
+                                   style="height:46px; padding:4px;" th:value="${wrapping.wrapColor}">
+                        </div>
+                        <div class="field">
+                            <label for="accentColor">包装辅色</label>
+                            <input class="input" id="accentColor" name="accentColor" type="color"
+                                   style="height:46px; padding:4px;" th:value="${wrapping.accentColor}">
+                        </div>
+                        <div class="field">
+                            <label for="ribbonColor">丝带颜色</label>
+                            <input class="input" id="ribbonColor" name="ribbonColor" type="color"
+                                   style="height:46px; padding:4px;" th:value="${wrapping.ribbonColor}">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="description">描述</label>
+                        <textarea class="input" id="description" name="description" maxlength="300"
+                                  th:text="${wrapping.description}" placeholder="一句话描述这款包装的风格"></textarea>
+                    </div>
+
+                    <div class="field" style="display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" id="active" name="active" value="true" style="width:18px; height:18px;"
+                               th:checked="${wrapping.active}">
+                        <label for="active" style="margin:0;">上架出售</label>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">保存包装袋</button>
+                    <a class="btn btn-light" th:href="@{/admin/wrappings}" style="margin-left:8px;">取消</a>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: FlowerDIY
+
+  # MySQL 8 数据库连接（本机 root/root，数据库：bouquet_diy）
+  datasource:
+    url: jdbc:mysql://localhost:3306/bouquet_diy?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+  web:
+    resources:
+      cache:
+        period: 0
+
+logging:
+  level:
+    com.example.bouquet: info

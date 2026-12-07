@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · 花语工坊'">花语工坊</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/builder.css}">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="nav" th:fragment="nav(active)">
+    <div class="container nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">✿</span>
+            <span>花语工坊<small>FLORA ATELIER</small></span>
+        </a>
+        <nav class="nav-links">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">首页</a>
+            <a th:href="@{/builder}" th:classappend="${active == 'builder'} ? 'active'">DIY 搭配</a>
+            <a th:href="@{/flowers}" th:classappend="${active == 'flowers'} ? 'active'">花材图鉴</a>
+            <a th:href="@{/bouquets}" th:classappend="${active == 'bouquets'} ? 'active'">我的花束</a>
+            <a th:href="@{/orders}" th:classappend="${active == 'orders'} ? 'active'">我的订单</a>
+            <a th:if="${loginUser != null and loginUser.admin}" th:href="@{/admin}"
+               th:classappend="${active == 'admin'} ? 'active'">商家后台</a>
+        </nav>
+        <div class="nav-right">
+            <a class="cart-link" th:href="@{/cart}">
+                购物车
+                <span class="cart-dot" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
+            </a>
+            <th:block th:if="${loginUser != null}">
+                <span class="username small muted"
+                      th:text="${loginUser.realName != null and !#strings.isEmpty(loginUser.realName)} ? ${loginUser.realName} : ${loginUser.username}">用户</span>
+                <a class="btn btn-ghost btn-sm" th:href="@{/logout}">退出</a>
+            </th:block>
+            <th:block th:if="${loginUser == null}">
+                <a class="btn btn-ghost btn-sm" th:href="@{/login}">登录</a>
+                <a class="btn btn-primary btn-sm" th:href="@{/register}">注册</a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<!-- 全局提示 -->
+<div th:fragment="flash" class="container">
+    <div class="flash flash-ok" th:if="${msg}">
+        <span>✓</span><span th:text="${msg}">操作成功</span>
+    </div>
+    <div class="flash flash-err" th:if="${error}">
+        <span>!</span><span th:text="${error}">操作失败</span>
+    </div>
+</div>
+
+<!-- 后台侧边栏 -->
+<aside class="admin-side" th:fragment="adminSide(active)">
+    <h3>商家后台</h3>
+    <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">▦　数据概览</a>
+    <a th:href="@{/admin/flowers}" th:classappend="${active == 'flowers'} ? 'active'">✿　花材管理</a>
+    <a th:href="@{/admin/wrappings}" th:classappend="${active == 'wrappings'} ? 'active'">◈　包装管理</a>
+    <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">☰　订单管理</a>
+    <a th:href="@{/admin/bouquets}" th:classappend="${active == 'bouquets'} ? 'active'">❀　顾客作品</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">☺　用户管理</a>
+    <hr style="border:none; border-top:1px solid var(--line); margin:12px 6px;">
+    <a th:href="@{/}">←　返回前台</a>
+</aside>
+
+<!-- 页脚 -->
+<footer class="footer" th:fragment="footer">
+    <div class="container footer-inner">
+        <div>© 2026 花语工坊 · JavaEE 企业级开发课程期中项目</div>
+        <div>Spring Boot 4.1.1 · Java 21 · MySQL 8 · Thymeleaf</div>
+    </div>
+</footer>
+
+</body>
+</html>

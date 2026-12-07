@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('用户管理')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide(${active})}"></aside>
+            <section>
+                <div th:replace="~{fragments/common :: flash}"></div>
+
+                <div class="admin-title">
+                    <div>
+                        <h1>用户管理</h1>
+                        <p>管理员与顾客的权限在这里维护，共 <b th:text="${users.totalElements}">0</b> 个账号。</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>称呼</th>
+                            <th>手机号</th>
+                            <th>角色</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users.content}">
+                            <td th:text="${u.id}">1</td>
+                            <td><b th:text="${u.username}">admin</b></td>
+                            <td th:text="${u.realName}">花店主理人</td>
+                            <td th:text="${u.phone}">13900001111</td>
+                            <td>
+                                <span class="badge" th:classappend="${u.admin} ? 'rose' : 'done'"
+                                      th:text="${u.roleText}">管理员</span>
+                            </td>
+                            <td th:text="${#temporals.format(u.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-17</td>
+                            <td>
+                                <div class="row-actions">
+                                    <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post">
+                                        <input type="hidden" name="role" th:value="${u.admin} ? 'CUSTOMER' : 'ADMIN'">
+                                        <button class="btn btn-light btn-sm" type="submit"
+                                                th:text="${u.admin} ? '设为顾客' : '设为管理员'">设为顾客</button>
+                                    </form>
+                                    <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post"
+                                          onsubmit="return confirm('确定删除该用户吗？');">
+                                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${users.empty}">
+                            <td colspan="7" class="center muted" style="padding:36px;">暂无用户。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${users.totalPages > 1}">
+                    <a th:if="${users.hasPrevious()}" th:href="@{/admin/users(page=${users.number})}">上一页</a>
+                    <a th:each="i : ${#numbers.sequence(1, users.totalPages)}"
+                       th:href="@{/admin/users(page=${i})}" th:text="${i}"
+                       th:classappend="${i == users.number + 1} ? 'cur'">1</a>
+                    <a th:if="${users.hasNext()}" th:href="@{/admin/users(page=${users.number + 2})}">下一页</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

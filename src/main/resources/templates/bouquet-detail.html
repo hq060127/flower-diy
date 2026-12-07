@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('花束详情')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('bouquets')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <div class="container">
+        <div class="page-head" style="padding-bottom:0;">
+            <div class="breadcrumb">
+                <a th:href="@{/}">首页</a> / <a th:href="@{/bouquets}">我的花束</a> / <span th:text="${bouquet.name}">温柔告白</span>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div class="bouquet-hero">
+                <div class="bouquet-stage" id="stage"
+                     th:attr="data-stems=${bouquet.stemsSpec},
+                              data-wrap=${bouquet.wrapping != null ? bouquet.wrapping.wrapColor : ''},
+                              data-accent=${bouquet.wrapping != null ? bouquet.wrapping.accentColor : ''},
+                              data-ribbon=${bouquet.wrapping != null ? bouquet.wrapping.ribbonColor : ''},
+                              data-card=${bouquet.cardCode}">
+                    <div class="bouquet-art">
+                        <div class="stage-glow"></div>
+                        <div class="wrap-back"></div>
+                        <div class="heads"></div>
+                        <div class="wrap-front"></div>
+                        <div class="ribbon hide">
+                            <i class="loop l"></i>
+                            <i class="loop r"></i>
+                            <i class="knot"></i>
+                            <i class="tail t1"></i>
+                            <i class="tail t2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <span class="badge" th:classappend="${bouquet.status == 'ORDERED'} ? 'done' : 'rose'"
+                      th:text="${bouquet.statusText}">搭配草稿</span>
+                <h1 class="detail-title" th:text="${bouquet.name}">温柔告白</h1>
+                <p class="muted" th:if="${bouquet.remark != null and !#strings.isEmpty(bouquet.remark)}"
+                   th:text="'花语备注：' + ${bouquet.remark}">花语备注：送给喜欢的人</p>
+
+                <div class="spec-list" style="margin-top:24px;">
+                    <div class="spec-row" th:each="item : ${bouquet.items}">
+                        <span>
+                            <b th:text="${item.flower.name}">红玫瑰</b>
+                            <span class="muted" th:text="' × ' + ${item.quantity} + ' 支'"> × 6 支</span>
+                        </span>
+                        <span th:text="'¥' + ${item.subtotal}">¥72.00</span>
+                    </div>
+                    <div class="spec-row" th:if="${bouquet.wrapping != null}">
+                        <span>
+                            <b th:text="${bouquet.wrapping.name}">经典牛皮纸袋</b>
+                            <span class="muted">包装袋</span>
+                        </span>
+                        <span th:text="'¥' + ${bouquet.wrapping.price}">¥18.00</span>
+                    </div>
+                    <div class="spec-row" th:if="${bouquet.cardName != null}">
+                        <span>
+                            <b th:text="${bouquet.cardName}">经典烫金卡</b>
+                            <span class="muted">贺卡</span>
+                        </span>
+                        <span th:text="'¥' + ${bouquet.cardPrice}">¥6.00</span>
+                    </div>
+                    <div class="spec-row">
+                        <span>花材支数</span>
+                        <span th:text="${bouquet.totalStems} + ' 支'">17 支</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:22px;">
+                    <span class="price" style="font-size:34px;" th:text="'¥' + ${bouquet.totalPrice}">¥210.00</span>
+                    <span class="muted">（花材 + 包装 + 贺卡）</span>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a class="btn btn-light" th:if="${bouquet.status == 'DRAFT'}"
+                       th:href="@{/builder/{id}(id=${bouquet.id})}">继续编辑</a>
+                    <a class="btn btn-ghost" th:if="${bouquet.status == 'DRAFT'}"
+                       th:href="@{/builder(copy=${bouquet.id})}">复制再搭配</a>
+                    <form th:if="${bouquet.status == 'DRAFT'}" th:action="@{/bouquets/{id}/cart(id=${bouquet.id})}" method="post">
+                        <button class="btn btn-light" type="submit">加入购物车</button>
+                    </form>
+                    <a class="btn btn-primary" th:if="${bouquet.status == 'DRAFT'}"
+                       th:href="@{/checkout(bouquetId=${bouquet.id})}">发送给商家 →</a>
+                    <a class="btn btn-primary" th:if="${bouquet.status == 'ORDERED'}"
+                       th:href="@{/builder(copy=${bouquet.id})}">再来一束 →</a>
+                    <a class="btn btn-ghost" th:if="${bouquet.status == 'ORDERED'}" th:href="@{/orders}">查看订单</a>
+                </div>
+
+                <form th:action="@{/bouquets/{id}/delete(id=${bouquet.id})}" method="post"
+                      onsubmit="return confirm('确定删除这束花吗？');" style="margin-top:18px;">
+                    <button class="btn btn-danger btn-sm" type="submit">删除这束花</button>
+                </form>
+            </div>
+        </div>
+
+        <section class="section" style="padding-top:36px;">
+            <div class="card card-pad">
+                <h3 style="font-size:18px; margin-bottom:8px;">这一束是怎么搭配的？</h3>
+                <p class="muted small">
+                    每一支花都以“花头 + 花茎 + 叶片”的整枝形态插入包装，位置随支数自动排布；
+                    包装纸、丝带与贺卡的样式来自你的选择。同一份搭配可在【我的花束】中反复编辑，满意后发送给商家即可。
+                </p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<script th:src="@{/js/preview.js}"></script>
+<script>
+    (function () {
+        var stage = document.getElementById('stage');
+        if (!stage || !window.BouquetPreview) {
+            return;
+        }
+        var raw = stage.dataset.stems || '';
+        var stems = raw.split(',').filter(function (t) {
+            return t;
+        }).map(function (token) {
+            var parts = token.split('|');
+            return {img: parts[0], color: parts[1] || ''};
+        });
+        var wrap = stage.dataset.wrap ? {
+            wrapColor: stage.dataset.wrap,
+            accentColor: stage.dataset.accent,
+            ribbonColor: stage.dataset.ribbon
+        } : null;
+        BouquetPreview.render(stage, stems, wrap, stage.dataset.card || null);
+    })();
+</script>
+</body>
+</html>

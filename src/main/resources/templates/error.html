@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('提示')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('')}"></header>
+
+<main>
+    <div class="container">
+        <div class="error-page">
+            <div class="card error-card">
+                <h1>✿</h1>
+                <h2 style="font-size:22px; margin-bottom:10px;"
+                    th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : '页面暂时无法访问'">
+                    页面暂时无法访问
+                </h2>
+                <p class="muted" style="margin-bottom:24px;">
+                    你可以返回上一页，或者回到首页重新开始搭配。
+                </p>
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <a class="btn btn-primary" th:href="@{/}">回到首页</a>
+                    <a class="btn btn-light" th:href="@{/builder}">去 DIY 搭配</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

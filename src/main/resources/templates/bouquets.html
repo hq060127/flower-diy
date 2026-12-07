@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的花束')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('bouquets')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <div class="container">
+        <div class="page-head">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+                <div>
+                    <div class="breadcrumb"><a th:href="@{/}">首页</a> / 我的花束</div>
+                    <h1>我的花束</h1>
+                    <p>这里保存着你搭配过的每一束花，草稿可以继续修改。</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/builder}">+ 搭配新花束</a>
+            </div>
+        </div>
+
+        <div class="stat-grid" style="grid-template-columns:repeat(3, 1fr); margin:26px 0;">
+            <div class="stat-card">
+                <div class="k">保存的花束</div>
+                <div class="v" th:text="${bouquets.size()}">3<small>束</small></div>
+            </div>
+            <div class="stat-card">
+                <div class="k">花材合计</div>
+                <div class="v" th:text="${totalStems}">25<small>支</small></div>
+            </div>
+            <div class="stat-card">
+                <div class="k">已下单金额</div>
+                <div class="v" th:text="'¥' + ${spent}">¥0.00</div>
+            </div>
+        </div>
+
+        <div class="empty card" th:if="${#lists.isEmpty(bouquets)}" style="box-shadow:none;">
+            <div class="icon">✿</div>
+            <p>你还没有保存过花束。</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/builder}" style="margin-top:16px;">去搭配第一束</a>
+        </div>
+
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(bouquets)}">
+            <div class="flower-card" th:each="b : ${bouquets}">
+                <a class="flower-thumb" th:href="@{/bouquets/{id}(id=${b.id})}">
+                    <img th:src="@{${b.coverImage}}" th:alt="${b.name}">
+                    <span class="badge" style="position:absolute; right:12px; top:12px;"
+                          th:classappend="${b.status == 'ORDERED'} ? 'done' : 'rose'"
+                          th:text="${b.statusText}">搭配草稿</span>
+                </a>
+                <div class="flower-body">
+                    <h3 th:text="${b.name}">温柔告白</h3>
+                    <div class="muted small"
+                         th:text="${b.composition}">红玫瑰 × 6、满天星 × 8</div>
+                    <div class="muted small" th:text="${b.wrapping != null ? '包装：' + b.wrapping.name : '包装：未选择'}">包装：经典牛皮纸袋</div>
+                    <div class="flower-meta">
+                        <span class="price" th:text="'¥' + ${b.totalPrice}">¥210.00</span>
+                        <span class="muted small" th:text="${b.totalStems} + ' 支'">17 支</span>
+                    </div>
+                    <div class="row-actions" style="margin-top:12px;">
+                        <a class="btn btn-light btn-sm" th:href="@{/bouquets/{id}(id=${b.id})}">查看</a>
+                        <a class="btn btn-ghost btn-sm" th:if="${b.status == 'DRAFT'}"
+                           th:href="@{/builder/{id}(id=${b.id})}">继续编辑</a>
+                        <a class="btn btn-ghost btn-sm" th:if="${b.status == 'ORDERED'}"
+                           th:href="@{/builder(copy=${b.id})}">再来一束</a>
+                        <form th:action="@{/bouquets/{id}/delete(id=${b.id})}" method="post"
+                              onsubmit="return confirm('确定要删除这束花吗？删除后不可恢复。');" style="margin-left:auto;">
+                            <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

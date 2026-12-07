@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('数据概览')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide(${active})}"></aside>
+
+            <section>
+                <div th:replace="~{fragments/common :: flash}"></div>
+
+                <div class="admin-title">
+                    <div>
+                        <h1>数据概览</h1>
+                        <p>欢迎回来，这里是花语工坊今天的经营情况。</p>
+                    </div>
+                    <a class="btn btn-light btn-sm" th:href="@{/admin/orders(status='PENDING')}">
+                        待接单 <b th:text="${pendingCount}">0</b> 笔
+                    </a>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="k">累计营业额</div>
+                        <div class="v" th:text="'¥' + ${revenue}">¥0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="k">订单总数</div>
+                        <div class="v" th:text="${orderCount}">0<small>笔</small></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="k">顾客数量</div>
+                        <div class="v" th:text="${customerCount}">0<small>人</small></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="k">在售花材 / 包装</div>
+                        <div class="v"><span th:text="${flowerCount}">18</span><small> / </small><span th:text="${wrappingCount}">10</span></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="panel">
+                        <h3>花材使用排行（按支数）</h3>
+                        <div th:if="${#lists.isEmpty(topFlowers)}" class="muted small" style="padding:20px 0;">
+                            还没有搭配数据，顾客下单后这里会显示排行。
+                        </div>
+                        <div th:each="row : ${topFlowers}" class="bar-row">
+                            <span th:text="${row[0]}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">红玫瑰</span>
+                            <div class="bar-track">
+                                <div class="bar-fill"
+                                     th:style="'width:' + ${row[1] * 100 / (topFlowers[0][1] == 0 ? 1 : topFlowers[0][1])} + '%'"></div>
+                            </div>
+                            <span th:text="${row[1]} + ' 支'" style="text-align:right;">12 支</span>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>订单状态分布</h3>
+                        <div class="spec-row"><span>待接单</span><span th:text="${pendingCount} + ' 笔'">0 笔</span></div>
+                        <div class="spec-row"><span>制作中</span><span th:text="${makingCount} + ' 笔'">0 笔</span></div>
+                        <div class="spec-row"><span>已发货</span><span th:text="${shippedCount} + ' 笔'">0 笔</span></div>
+                        <div class="spec-row" style="border-bottom:none;">
+                            <span>顾客搭配花束总数</span><span th:text="${bouquetCount} + ' 束'">0 束</span>
+                        </div>
+                        <a class="btn btn-light btn-block btn-sm" th:href="@{/admin/orders}" style="margin-top:14px;">进入订单管理</a>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0;">最近订单</h3>
+                        <a class="small" th:href="@{/admin/orders}" style="color:var(--rose-deep);">查看全部 →</a>
+                    </div>
+                    <div class="table-wrap" style="border:none; box-shadow:none;">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>订单号</th>
+                                <th>顾客</th>
+                                <th>花束</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                                <th>下单时间</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="o : ${recentOrders}">
+                                <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNo}">FD2026</a></td>
+                                <td th:text="${o.receiver}">张小雨</td>
+                                <td th:text="${#lists.size(o.items)} + ' 件'">1 件</td>
+                                <td th:text="'¥' + ${o.totalAmount}">¥210</td>
+                                <td><span class="badge" th:classappend="${o.statusClass}" th:text="${o.statusText}">待接单</span></td>
+                                <td th:text="${#temporals.format(o.createdAt, 'MM-dd HH:mm')}">11-17 10:00</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                <td colspan="6" class="muted center" style="padding:30px;">暂无订单</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0;">顾客最新作品</h3>
+                        <a class="small" th:href="@{/admin/bouquets}" style="color:var(--rose-deep);">查看全部 →</a>
+                    </div>
+                    <div class="grid grid-3">
+                        <div th:each="b : ${recentBouquets}" class="showcase-card" style="padding:12px;">
+                            <div class="thumb" style="width:64px; height:64px;">
+                                <img th:src="@{${b.coverImage}}" th:alt="${b.name}">
+                            </div>
+                            <div style="min-width:0;">
+                                <b th:text="${b.name}" style="font-size:14.5px;">温柔告白</b>
+                                <div class="muted small" th:text="${b.totalStems} + ' 支 · ¥' + ${b.totalPrice}">17 支</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

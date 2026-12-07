@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('花材详情')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('flowers')}"></header>
+
+<main>
+    <div class="container">
+        <div class="page-head" style="padding-bottom:0;">
+            <div class="breadcrumb">
+                <a th:href="@{/}">首页</a> / <a th:href="@{/flowers}">花材图鉴</a> / <span th:text="${flower.name}">红玫瑰</span>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-photo">
+                <img th:src="@{${flower.imageUrl}}" th:alt="${flower.name}">
+            </div>
+            <div>
+                <span class="eyebrow" th:text="${flower.category}">玫瑰</span>
+                <h1 class="detail-title" th:text="${flower.name}">红玫瑰</h1>
+                <div class="flower-meaning" style="font-size:15px;"
+                     th:text="'「' + ${flower.meaning} + '」'">「热烈而真挚的爱」</div>
+                <p class="muted" style="margin-top:16px;" th:text="${flower.description}">描述</p>
+
+                <div class="spec-list">
+                    <div class="spec-row"><span>花色</span><span th:text="${flower.color}">正红</span></div>
+                    <div class="spec-row"><span>分类</span><span th:text="${flower.category}">玫瑰</span></div>
+                    <div class="spec-row"><span>库存</span><span th:text="${flower.stock} + ' 支'">200 支</span></div>
+                    <div class="spec-row"><span>计价方式</span><span>按支计价，自由搭配</span></div>
+                </div>
+
+                <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:22px;">
+                    <span class="price" style="font-size:34px;" th:text="'¥' + ${flower.price}">¥12.00</span>
+                    <span class="muted">/ 支</span>
+                </div>
+
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a class="btn btn-primary" th:href="@{/builder}">去搭配这束花 →</a>
+                    <a class="btn btn-light" th:href="@{/flowers}">继续挑花材</a>
+                </div>
+            </div>
+        </div>
+
+        <section class="section" th:if="${!#lists.isEmpty(related)}">
+            <span class="eyebrow">More Flowers</span>
+            <h2 class="section-title" style="font-size:24px;">你可能也会喜欢</h2>
+            <div class="flower-grid" style="margin-top:22px;">
+                <a class="flower-card" th:each="f : ${related}" th:href="@{/flowers/{id}(id=${f.id})}">
+                    <div class="flower-thumb">
+                        <img th:src="@{${f.imageUrl}}" th:alt="${f.name}">
+                    </div>
+                    <div class="flower-body">
+                        <h3 style="font-size:16px;" th:text="${f.name}">花名</h3>
+                        <div class="flower-meta">
+                            <span class="price" style="font-size:16px;" th:text="'¥' + ${f.price}">¥10</span>
+                            <span class="muted small" th:text="'/ 支'">/ 支</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('花材管理')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('admin')}"></header>
+
+<main>
+    <div class="container">
+        <div class="admin-layout">
+            <aside th:replace="~{fragments/common :: adminSide(${active})}"></aside>
+            <section>
+                <div th:replace="~{fragments/common :: flash}"></div>
+
+                <div class="admin-title">
+                    <div>
+                        <h1>花材管理</h1>
+                        <p>维护可搭配的鲜花种类、单价与库存，共 <b th:text="${flowers.totalElements}">18</b> 条记录。</p>
+                    </div>
+                    <a class="btn btn-primary btn-sm" th:href="@{/admin/flowers/new}">+ 新增花材</a>
+                </div>
+
+                <div class="toolbar">
+                    <form th:action="@{/admin/flowers}" method="get">
+                        <input class="input" name="keyword" th:value="${keyword}" placeholder="按花名搜索" style="width:200px;">
+                        <select class="input" name="category" style="width:130px;">
+                            <option value="">全部分类</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == category}">玫瑰</option>
+                        </select>
+                        <button class="btn btn-sm" type="submit">查询</button>
+                        <a class="btn btn-ghost btn-sm" th:href="@{/admin/flowers}">重置</a>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>花材</th>
+                            <th>分类</th>
+                            <th>颜色</th>
+                            <th>单价</th>
+                            <th>库存</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="f : ${flowers.content}">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img th:src="@{${f.imageUrl}}" th:alt="${f.name}"
+                                         style="width:44px; height:44px; border-radius:10px; object-fit:cover;">
+                                    <div>
+                                        <b th:text="${f.name}">红玫瑰</b>
+                                        <div class="muted small" th:text="${f.meaning}">花语</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${f.category}">玫瑰</td>
+                            <td th:text="${f.color}">正红</td>
+                            <td th:text="'¥' + ${f.price}">¥12.00</td>
+                            <td th:text="${f.stock}">200</td>
+                            <td>
+                                <span class="badge" th:classappend="${f.active} ? 'done' : 'cancelled'"
+                                      th:text="${f.active} ? '在售' : '已下架'">在售</span>
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn btn-light btn-sm" th:href="@{/admin/flowers/{id}/edit(id=${f.id})}">编辑</a>
+                                    <form th:action="@{/admin/flowers/{id}/delete(id=${f.id})}" method="post"
+                                          onsubmit="return confirm('确定删除该花材吗？已被引用的花材会自动改为下架。');">
+                                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${flowers.empty}">
+                            <td colspan="7" class="center muted" style="padding:36px;">暂无花材，点击右上角新增。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pager" th:if="${flowers.totalPages > 1}">
+                    <a th:if="${flowers.hasPrevious()}"
+                       th:href="@{/admin/flowers(page=${flowers.number}, keyword=${keyword}, category=${category})}">上一页</a>
+                    <a th:each="i : ${#numbers.sequence(1, flowers.totalPages)}"
+                       th:href="@{/admin/flowers(page=${i}, keyword=${keyword}, category=${category})}"
+                       th:text="${i}" th:classappend="${i == flowers.number + 1} ? 'cur'">1</a>
+                    <a th:if="${flowers.hasNext()}"
+                       th:href="@{/admin/flowers(page=${flowers.number + 2}, keyword=${keyword}, category=${category})}">下一页</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

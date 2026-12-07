@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('首页')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav('home')}"></header>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <span class="eyebrow">Flora Atelier · 自选搭配</span>
+                <h1>把喜欢的花，<br>亲手扎成<em>一束</em>。</h1>
+                <p class="hero-desc">
+                    从花材到包装，全部由你决定。每加一支花、换一个包装袋，
+                    右侧的成品样子都会立刻变化；满意就保存，一键发送给花艺师制作发出。
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" th:href="@{/builder}">开始搭配 →</a>
+                    <a class="btn btn-light" th:href="@{/flowers}">浏览花材图鉴</a>
+                </div>
+                <div class="hero-stats">
+                    <div><b th:text="${flowerCount}">18</b><span>种鲜花可选</span></div>
+                    <div><b th:text="${wrappingCount}">10</b><span>款包装袋</span></div>
+                    <div><b>3</b><span>步完成定制</span></div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-photo p1">
+                    <img th:src="@{/images/flowers/rose-champagne.jpg}" alt="香槟玫瑰">
+                </div>
+                <div class="hero-photo p2">
+                    <img th:src="@{/images/flowers/hydrangea-blue.jpg}" alt="蓝绣球">
+                </div>
+                <div class="hero-photo p3">
+                    <img th:src="@{/images/flowers/tulip-orange.jpg}" alt="橙色郁金香">
+                </div>
+                <div class="hero-tag">
+                    <b>实时预览</b>
+                    每一次挑选都会立刻呈现
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 10px;">
+        <div class="container">
+            <span class="eyebrow">How it works</span>
+            <h2 class="section-title">三步，做一束只属于你的花</h2>
+            <p class="section-sub">不用懂花艺，跟着步骤挑就行。</p>
+            <div class="steps">
+                <div class="step-card">
+                    <div class="step-no">STEP 01</div>
+                    <h3>挑选花材与支数</h3>
+                    <p>按分类浏览玫瑰、百合、郁金香、配花与叶材，想加几支就加几支。</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-no">STEP 02</div>
+                    <h3>选择包装袋</h3>
+                    <p>牛皮纸、雾面纸、网纱、礼盒……不同质感与配色，随时切换对比。</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-no">STEP 03</div>
+                    <h3>预览 · 保存 · 下单</h3>
+                    <p>成品样子实时呈现；不满意可以重来，满意就保存并发给商家制作。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
+            <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+                <div>
+                    <span class="eyebrow">Fresh Flowers</span>
+                    <h2 class="section-title">今日花材</h2>
+                    <p class="section-sub" style="margin-bottom:0;">每一支都按支计价，搭配更自由。</p>
+                </div>
+                <a class="btn btn-light btn-sm" th:href="@{/flowers}" style="margin-bottom:32px;">查看全部 →</a>
+            </div>
+            <div class="flower-grid" style="margin-top:26px;">
+                <a class="flower-card" th:each="f : ${flowers}" th:href="@{/flowers/{id}(id=${f.id})}">
+                    <div class="flower-thumb">
+                        <img th:src="@{${f.imageUrl}}" th:alt="${f.name}">
+                        <span class="flower-cat" th:text="${f.category}">玫瑰</span>
+                    </div>
+                    <div class="flower-body">
+                        <h3 th:text="${f.name}">红玫瑰</h3>
+                        <div class="flower-meaning" th:text="'「' + ${f.meaning} + '」'">「热烈而真挚的爱」</div>
+                        <div class="flower-meta">
+                            <span class="price" th:text="'¥' + ${f.price} + ' '">¥12.00</span>
+                            <span class="muted small">/ 支</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
+            <span class="eyebrow">Packaging</span>
+            <h2 class="section-title">包装也是一门花艺</h2>
+            <p class="section-sub">同一个搭配，换一款包装就是另一种气质。</p>
+            <div class="wrap-grid">
+                <div class="wrap-card" th:each="w : ${wrappings}">
+                    <div class="wrap-swatch"
+                         th:style="'background:linear-gradient(140deg,' + ${w.wrapColor} + ',' + ${w.accentColor} + ')'"></div>
+                    <h4 th:text="${w.name}">经典牛皮纸袋</h4>
+                    <span th:text="'¥' + ${w.price} + ' · ' + ${w.style}">¥18 牛皮纸</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;" th:if="${!#lists.isEmpty(showcase)}">
+        <div class="container">
+            <span class="eyebrow">Community</span>
+            <h2 class="section-title">大家最近搭配的花束</h2>
+            <p class="section-sub">每一束都由顾客自己选花、自己配包装。</p>
+            <div class="showcase-grid">
+                <a class="showcase-card" th:each="b : ${showcase}" th:href="@{/bouquets/{id}(id=${b.id})}">
+                    <div class="thumb">
+                        <img th:src="@{${b.coverImage}}" th:alt="${b.name}">
+                    </div>
+                    <div style="min-width:0;">
+                        <h4 th:text="${b.name}">温柔告白</h4>
+                        <div class="muted small" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                             th:text="${b.composition}">红玫瑰 × 6、满天星 × 8</div>
+                        <div class="small" style="color:var(--rose-deep); margin-top:4px;"
+                             th:text="'¥' + ${b.totalPrice} + ' · ' + ${b.totalStems} + ' 支'">¥210 · 17 支</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="cta-banner">
+            <div>
+                <h2>现在就开始，搭配你的第一束花</h2>
+                <p>从挑选第一支花开始，成品样子会实时呈现在你眼前。</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/builder}">进入 DIY 搭配 →</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<script>
+    (function () {
+        var denied = /*[[${denied}]]*/ false;
+        if (denied) {
+            alert('该页面仅限管理员访问');
+        }
+    })();
+</script>
+</body>
+</html>
